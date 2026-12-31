@@ -1,7 +1,6 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import { LineChart as LineIcon, Table2 } from 'lucide-react';
-import { useTheme } from 'next-themes';
 import * as React from 'react';
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { LABELS } from '@agrogenius/shared';
@@ -28,15 +27,24 @@ interface Point {
 }
 
 /** Lê os tokens HSL do tema (atributos SVG não resolvem var() de forma fiável). */
-function useTokens() {
-  const { resolvedTheme } = useTheme();
-  const [t, setT] = React.useState({ primary: '#27C77B', muted: '#89958E', grid: 'rgba(137,149,142,0.18)', warning: '#F59E0B', card: '#0f1d17' });
-  React.useEffect(() => {
-    const cs = getComputedStyle(document.documentElement);
-    const hsl = (v: string, a = 1) => `hsl(${cs.getPropertyValue(v).trim()} / ${a})`;
-    setT({ primary: hsl('--primary'), muted: hsl('--muted-foreground'), grid: hsl('--border', 0.7), warning: hsl('--warning'), card: hsl('--card') });
-  }, [resolvedTheme]);
-  return t;
+const DEFAULT_TOKENS = { primary: '#27C77B', muted: '#89958E', grid: 'rgba(137,149,142,0.18)', warning: '#F59E0B', card: '#0f1d17' };
+
+function readTokens(): string {
+  const cs = getComputedStyle(document.documentElement);
+  const hsl = (v: string, a = 1) => `hsl(${cs.getPropertyValue(v).trim()} / ${a})`;
+  return JSON.stringify({ primary: hsl('--primary'), muted: hsl('--muted-foreground'), grid: hsl('--border', 0.7), warning: hsl('--warning'), card: hsl('--card') });
+}
+
+// O next-themes muda a classe do <html> ao trocar de tema: observamos isso para reler as cores.
+function subscribeTheme(onChange: () => void) {
+  const mo = new MutationObserver(onChange);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
+  return () => mo.disconnect();
+}
+
+function useTokens(): typeof DEFAULT_TOKENS {
+  const json = React.useSyncExternalStore(subscribeTheme, readTokens, () => JSON.stringify(DEFAULT_TOKENS));
+  return React.useMemo(() => JSON.parse(json) as typeof DEFAULT_TOKENS, [json]);
 }
 
 export function SensorChart({ sensor }: { sensor: Sensor }) {

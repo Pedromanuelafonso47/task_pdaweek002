@@ -61,10 +61,12 @@ export default function AiPage() {
   });
 
   // Ao mudar de propriedade, começa uma conversa nova (a IA só vê a propriedade ativa)
-  React.useEffect(() => {
+  const [prevFarmId, setPrevFarmId] = React.useState(farmId);
+  if (farmId !== prevFarmId) {
+    setPrevFarmId(farmId);
     setConversationId(null);
     setMessages([]);
-  }, [farmId]);
+  }
 
   React.useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });

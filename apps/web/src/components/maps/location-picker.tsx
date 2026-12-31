@@ -19,7 +19,9 @@ export default function LocationPicker({
   const { ref, map } = useMapLibre(value ? [value.lng, value.lat] : center, value ? 13 : 9);
   const marker = React.useRef<maplibregl.Marker | null>(null);
   const cb = React.useRef(onChange);
-  cb.current = onChange;
+  React.useEffect(() => {
+    cb.current = onChange;
+  });
 
   React.useEffect(() => {
     if (!map) return;

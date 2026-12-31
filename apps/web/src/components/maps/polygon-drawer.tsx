@@ -30,9 +30,11 @@ export default function PolygonDrawer({
   const [closed, setClosed] = React.useState(!!value);
   const { ref, map } = useMapLibre(center, 13);
   const cb = React.useRef(onChange);
-  cb.current = onChange;
   const closedRef = React.useRef(closed);
-  closedRef.current = closed;
+  React.useEffect(() => {
+    cb.current = onChange;
+    closedRef.current = closed;
+  });
 
   React.useEffect(() => {
     if (!map) return;

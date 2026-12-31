@@ -2,17 +2,26 @@
 import * as React from 'react';
 
 /** Deteta suporte WebGL (para mostrar alternativa acessível quando não existe). */
-export function useWebGL(): boolean | null {
-  const [ok, setOk] = React.useState<boolean | null>(null);
-  React.useEffect(() => {
+// Deteção feita uma só vez: criar contextos WebGL repetidamente esgota o limite do navegador.
+let webglSupport: boolean | undefined;
+
+function detectWebGL(): boolean {
+  if (webglSupport === undefined) {
     try {
       const c = document.createElement('canvas');
-      setOk(!!(c.getContext('webgl2') || c.getContext('webgl')));
+      webglSupport = !!(c.getContext('webgl2') || c.getContext('webgl'));
     } catch {
-      setOk(false);
+      webglSupport = false;
     }
-  }, []);
-  return ok;
+  }
+  return webglSupport;
+}
+
+const noSubscribe = () => () => {};
+
+export function useWebGL(): boolean | null {
+  // No servidor ainda não se sabe (null); o valor real entra na hidratação.
+  return React.useSyncExternalStore(noSubscribe, detectWebGL, () => null);
 }
 
 export function latLngToVec3(lat: number, lng: number, r = 1): [number, number, number] {

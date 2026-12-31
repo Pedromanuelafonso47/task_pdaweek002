@@ -19,7 +19,9 @@ function getSocket(): Socket | null {
 /** Subscreve um evento em tempo real; com `farmId` entra na sala da propriedade. */
 export function useRealtime<T = unknown>(event: string, handler: (payload: T) => void, farmId?: string | null) {
   const ref = React.useRef(handler);
-  ref.current = handler;
+  React.useEffect(() => {
+    ref.current = handler;
+  });
   React.useEffect(() => {
     const s = getSocket();
     if (!s) return;

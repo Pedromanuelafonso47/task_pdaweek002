@@ -171,19 +171,22 @@ function Notifications() {
   );
 }
 
+function subscribeOnline(onChange: () => void) {
+  window.addEventListener('online', onChange);
+  window.addEventListener('offline', onChange);
+  return () => {
+    window.removeEventListener('online', onChange);
+    window.removeEventListener('offline', onChange);
+  };
+}
+
 function OfflineIndicator() {
   const [queue, setQueue] = React.useState<QueuedOp[]>([]);
-  const [online, setOnline] = React.useState(true);
+  // Estado de rede vem do navegador (no servidor assume-se online).
+  const online = React.useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
   React.useEffect(() => {
-    setOnline(navigator.onLine);
-    const on = () => setOnline(true);
-    const off = () => setOnline(false);
-    window.addEventListener('online', on);
-    window.addEventListener('offline', off);
     const unsub = offlineQueue.subscribe(setQueue);
     return () => {
-      window.removeEventListener('online', on);
-      window.removeEventListener('offline', off);
       unsub();
     };
   }, []);
@@ -241,7 +244,11 @@ function UserMenu() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = React.useState(false);
   const path = usePathname();
-  React.useEffect(() => setOpen(false), [path]);
+  const [prevPath, setPrevPath] = React.useState(path);
+  if (path !== prevPath) {
+    setPrevPath(path);
+    setOpen(false);
+  }
 
   return (
     <div className="min-h-dvh bg-background">

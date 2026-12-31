@@ -6,7 +6,61 @@ on:
   pull_request:
 
 jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: ESLint (raiz e apps/web)
+        run: npm run lint
+
+  type-check:
+    name: Type check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build do packages/shared
+        run: npm run build -w @agrogenius/shared
+      - name: Prisma generate
+        working-directory: apps/api
+        run: npx prisma generate
+      - name: Typecheck
+        run: npm run typecheck
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build do packages/shared
+        run: npm run build -w @agrogenius/shared
+      - name: Prisma generate
+        working-directory: apps/api
+        run: npx prisma generate
+      - name: Build API
+        run: npm run build -w @agrogenius/api
+      - name: Build Web
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:4000/api
+        run: npm run build -w @agrogenius/web
+
   test:
+    name: Test
     runs-on: ubuntu-latest
     services:
       db:
@@ -34,8 +88,6 @@ jobs:
       - name: Prisma
         working-directory: apps/api
         run: npx prisma migrate deploy && npx prisma generate && npm run db:seed
-      - name: Typecheck
-        run: npm run typecheck
       - name: Testes unitários (motor de recomendações + segurança IoT)
         run: npm test
       - name: Build API
@@ -46,7 +98,15 @@ jobs:
           node dist/main.js &
           for i in $(seq 1 30); do curl -sf localhost:4000/api/health && break; sleep 1; done
           node scripts/smoke.mjs
-      - name: Build Web
-        env:
-          NEXT_PUBLIC_API_URL: http://localhost:4000/api
-        run: npm run build -w @agrogenius/web
+
+  dependency-check:
+    name: Dependency check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: npm audit (vulnerabilidades altas ou críticas)
+        run: npm audit --audit-level=high

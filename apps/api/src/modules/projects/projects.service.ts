@@ -48,7 +48,7 @@ export class ProjectsService {
       },
     });
     return projects
-      .map(({ components, favorites, firmware, architecture, wiring, ...p }) => ({
+      .map(({ components, favorites, firmware, architecture: _architecture, wiring: _wiring, ...p }) => ({
         ...p,
         hasFirmware: !!firmware,
         componentCount: components.length,

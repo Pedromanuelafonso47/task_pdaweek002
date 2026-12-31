@@ -38,7 +38,9 @@ export default function FarmMap({
   const { ref, map } = useMapLibre(center, 13);
   const markers = React.useRef<maplibregl.Marker[]>([]);
   const cbs = React.useRef({ onSelectField, onSelectDevice });
-  cbs.current = { onSelectField, onSelectDevice };
+  React.useEffect(() => {
+    cbs.current = { onSelectField, onSelectDevice };
+  });
 
   // Camadas
   React.useEffect(() => {

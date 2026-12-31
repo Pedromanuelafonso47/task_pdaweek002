@@ -142,17 +142,21 @@ function Earth() {
 
   // O sol acompanha a câmara, ligeiramente de lado: a face visível fica de dia e a linha dia/noite aparece na borda.
   const tmp = React.useMemo(() => new THREE.Vector3(), []);
+  // As uniformes são atualizadas através do material (ref), dentro do ciclo de animação.
+  const earthMat = React.useRef<THREE.ShaderMaterial>(null);
   useFrame(({ camera, clock }) => {
-    uniforms.time.value = clock.elapsedTime;
+    const u = earthMat.current?.uniforms;
+    if (!u) return;
+    u.time.value = clock.elapsedTime;
     const right = tmp.set(1, 0, 0).applyQuaternion(camera.quaternion);
-    uniforms.sunDir.value.copy(camera.position).normalize().multiplyScalar(0.55).addScaledVector(right, 0.85).add(new THREE.Vector3(0, 0.25, 0)).normalize();
+    u.sunDir.value.copy(camera.position).normalize().multiplyScalar(0.55).addScaledVector(right, 0.85).add(new THREE.Vector3(0, 0.25, 0)).normalize();
   });
 
   return (
     <>
       <mesh>
         <sphereGeometry args={[1, 128, 128]} />
-        <shaderMaterial vertexShader={EARTH_VERT} fragmentShader={EARTH_FRAG} uniforms={uniforms} />
+        <shaderMaterial ref={earthMat} vertexShader={EARTH_VERT} fragmentShader={EARTH_FRAG} uniforms={uniforms} />
       </mesh>
       <mesh scale={1.14}>
         <sphereGeometry args={[1, 96, 96]} />

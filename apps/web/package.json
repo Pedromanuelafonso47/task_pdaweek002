@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@agrogenius/shared": "0.1.0",
@@ -26,7 +26,7 @@
     "idb-keyval": "^6.2.2",
     "lucide-react": "^0.548.0",
     "maplibre-gl": "^5.10.0",
-    "next": "15.5.6",
+    "next": "15.5.31",
     "next-themes": "^0.4.6",
     "react": "19.2.0",
     "react-dom": "19.2.0",

@@ -140,6 +140,8 @@ export default function ProductionPage() {
 
   const plantings = useQuery({ queryKey: ['plantings', farmId], queryFn: () => api<Planting[]>(`/farms/${farmId}/plantings`), enabled: !!farmId });
   const calendar = useQuery({ queryKey: ['calendar'], queryFn: () => api<CalendarItem[]>('/production/calendar') });
+  // Instante de referência para os dias até à colheita (fixado ao abrir a página).
+  const [now] = React.useState(() => Date.now());
   const productivity = useQuery({ queryKey: ['productivity'], queryFn: () => api<ProductivityRow[]>('/production/productivity') });
 
   if (farmsLoading) return <PageLoader />;
@@ -247,7 +249,7 @@ export default function ProductionPage() {
             <Card>
               <CardContent className="divide-y p-0">
                 {calendar.data.map((c) => {
-                  const days = c.expectedHarvestAt ? Math.ceil((new Date(c.expectedHarvestAt).getTime() - Date.now()) / 86_400_000) : null;
+                  const days = c.expectedHarvestAt ? Math.ceil((new Date(c.expectedHarvestAt).getTime() - now) / 86_400_000) : null;
                   return (
                     <div key={c.id} className="grid gap-3 p-4 sm:grid-cols-[1fr_2fr_auto] sm:items-center">
                       <div>

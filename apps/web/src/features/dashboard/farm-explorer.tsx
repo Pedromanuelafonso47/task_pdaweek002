@@ -38,7 +38,11 @@ export function FarmExplorer({ farmId }: { farmId: string }) {
   const farm = useQuery({ queryKey: ['farm', farmId], queryFn: () => api<FarmDetail>(`/farms/${farmId}`) });
   const devices = useQuery({ queryKey: ['devices', farmId], queryFn: () => api<Device[]>(`/iot/devices?farmId=${farmId}`) });
   const [sel, setSel] = React.useState<SceneSelection>(null);
-  React.useEffect(() => setSel(null), [farmId]);
+  const [prevFarmId, setPrevFarmId] = React.useState(farmId);
+  if (farmId !== prevFarmId) {
+    setPrevFarmId(farmId);
+    setSel(null);
+  }
 
   useRealtime('readings', () => qc.invalidateQueries({ queryKey: ['devices', farmId] }), farmId);
   useRealtime('device-status', () => qc.invalidateQueries({ queryKey: ['devices', farmId] }), farmId);
