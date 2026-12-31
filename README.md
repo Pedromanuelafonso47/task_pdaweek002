@@ -16,7 +16,7 @@ npm run db:start                         # terminal 1 — PostgreSQL embutido (p
 cd apps/api
 cp .env.example .env                     # já existe em dev
 npx prisma migrate deploy
-ADMIN_PASSWORD='SENHA-REMOVIDA' npm run db:seed   # catálogo (20 culturas, 18 projetos) + administrador
+npm run db:seed   # catálogo (20 culturas, 18 projetos) + administrador
 npm run seed:demo                        # opcional: conta demo@agrogenius.ao / Demo2026! (dados fictícios, marcados como demo)
 cd ../..
 npm run build -w @agrogenius/shared

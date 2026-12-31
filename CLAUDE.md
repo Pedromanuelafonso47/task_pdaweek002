@@ -23,7 +23,7 @@ npm run dev:api                           # http://localhost:4000/api  (Swagger 
 npm run dev:web                           # http://localhost:3000
 ```
 
-Contas: `demo@agrogenius.ao / Demo2026!` (dados fictícios) e `admin@agrogenius.ao / SENHA-REMOVIDA`.
+Contas: `demo@agrogenius.ao / Demo2026!` (dados fictícios) e `admin@agrogenius.ao`.
 
 ## Antes de dares algo por terminado
 
